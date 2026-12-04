@@ -1,5 +1,5 @@
 ---
-// Spam protection for an enquiry form (DEPLOYMENT.md, Phase 4). Goes inside the form, just before .form__foot.
+// Spam protection for the waitlist form (DEPLOYMENT.md, Phase 4). Goes inside the form, just before .wl-foot.
 // - A honeypot field that people never see or reach; the Worker drops anything that fills it in.
 // - Cloudflare Turnstile, rendered by src/scripts/site.ts. It stays invisible unless Cloudflare needs the visitor
 //   to tick a box. It's only there when the form has somewhere to send (PUBLIC_FORM_ENDPOINT) and a site key

@@ -16,25 +16,25 @@ The website for Maskwell. Read this first in a new session, then the files it po
 - **Live site:** still GitHub Pages from `main`, with DNS and mail at Fastmail.
 - **Workers site:** on the branch `workers-migration` of `lotfinia/maskwell.app`. Not deployed to Cloudflare yet; will preview at https://maskwell-site.bob-74c.workers.dev (noindex until launch).
 - **Phase 1 done (3 December 2026):** built from the client-site starter, with the home, privacy and terms pages ported word for word and Maskwell's own `style.css` (light and dark). The colour-scheme switch and the template's design system were removed. `oauth/client.json` is served unchanged and pinned by `npm run check:oauth`.
+- **Phase 2 done (4 December 2026):** the waitlist form (`#waitlist` on the home page, with a "Join the waitlist" button in the hero) saves one row per address to D1 and emails no one. Turnstile loads only once someone starts using the form. The privacy policy and the "Private by design" card are updated to match. Tested locally end to end: signup saved, resubmitting updates the same row, the no-JavaScript fallback saves nothing.
 
 ## Decisions already made (don't reopen without the user)
 
 - Move from GitHub Pages to Cloudflare Workers, in the same repository.
 - Add a waitlist form with a checklist of masked-email providers, Fastmail first.
 - `oauth/client.json` stays byte-identical at the same address.
+- Waitlist: save only (no confirmation email, no email to us per signup); Turnstile on the form only; the list is deleted within 90 days of the launch email.
+- Workers invocation logs are off; the Worker logs event names only, never an address.
 
 ## Open items
 
-- Waitlist decisions: double opt-in or not; Turnstile or a honeypot; how long to keep the list.
 - The registrar for `maskwell.app` (needed for Phase 5).
-- The test inbox in `wrangler.jsonc` is `support@maskwell.app`; it must be a verified Email Service destination, or be changed, before the forms are tested.
-- The privacy policy needs the changes listed in the plan before the waitlist ships (website now collects data; Turnstile is a third-party script; hosting is Cloudflare).
+- The privacy policy's "Last updated" says December 4, 2026; set it to the day this merges.
 
 ## Next steps
 
-1. Phase 2 of the plan: the waitlist form (`worker/fields.ts`, a form in the home page hero, the no-JavaScript page).
-2. The privacy policy and homepage wording, in the same release as the form.
-3. Cloudflare resources and Workers Builds (DEPLOYMENT.md, Phases 2 and 4), then the cutover (Phase 5).
+1. Push the branch, create the Cloudflare resources and connect Workers Builds (DEPLOYMENT.md, Phases 2 and 4). Point production at `workers-migration` until the cutover, because merging it into `main` takes the GitHub Pages site down.
+2. The cutover (Phase 5).
 
 ## Working on it
 

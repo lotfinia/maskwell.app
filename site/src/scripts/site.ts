@@ -1,7 +1,7 @@
 // Site behaviour for every page. Everything here enhances markup that already works without it, and every
 // block checks its elements exist, so pages only pay for what they contain.
 
-/* ---------- forms ([data-contact-form], see ContactForm.astro) ---------- */
+/* ---------- forms ([data-form], see WaitlistForm.astro) ---------- */
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 
 /* ---------- spam check: Cloudflare Turnstile, inside FormGuard.astro ---------- */
@@ -124,7 +124,7 @@ function guardFor(el: HTMLElement, ask: () => void) {
   };
 }
 
-document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
   const status = form.querySelector<HTMLElement>('[data-status]')!;
   const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
   const label = form.querySelector<HTMLElement>('[data-submit-label]')!;
@@ -163,35 +163,28 @@ document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form)
   const guard = checkEl
     ? guardFor(checkEl, () => say('Cloudflare would like a quick check that you’re a person: please tick the box above the button.', 'warn'))
     : null;
+  // Turnstile loads only once the visitor starts using the form, never just because the page was opened: the
+  // Privacy Policy says so. A token is usually ready within a second or two, well before the button is pressed.
   if (guard) {
-    // Start the check as the form comes near, so its token is ready by the time the button is pressed.
-    const near = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        near.disconnect();
-        guard.start();
-      },
-      { rootMargin: '600px 0px' },
-    );
-    near.observe(form);
     form.addEventListener('focusin', () => guard.start(), { once: true });
+    form.addEventListener('pointerdown', () => guard.start(), { once: true });
   }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const bad = required.filter((el) => !check(el));
     if (bad.length) {
-      say('Please fill in the fields marked above.', 'warn');
+      say('Please enter your email address, such as name@example.com.', 'warn');
       bad[0].focus();
       return;
     }
     const endpoint = form.dataset.endpoint;
     if (!endpoint) {
-      say(`This form isn't connected yet, so nothing was sent. Please ${direct}`, 'warn');
+      say(`The waitlist isn’t connected yet, so nothing was saved. To join, please ${direct}`, 'warn');
       return;
     }
     submit.disabled = true;
-    label.textContent = 'Sending…';
+    label.textContent = 'Joining…';
     try {
       const body = new FormData(form);
       if (guard) body.set('cf-turnstile-response', await guard.token());
@@ -205,10 +198,10 @@ document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form)
         sent.focus();
       } else {
         form.reset();
-        say('Sent. Thank you.', 'ok');
+        say('You’re on the list. Thank you.', 'ok');
       }
     } catch {
-      say(`Sorry, that didn't send. Please try again, or ${direct}`, 'warn');
+      say(`Sorry, that didn’t go through. Please try again, or ${direct}`, 'warn');
     } finally {
       guard?.spend();
       submit.disabled = false;

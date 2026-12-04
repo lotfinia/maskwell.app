@@ -28,7 +28,7 @@ Maskwell's own domain, so this was a look rather than a full audit (3 December 2
 ## Phase 2: Cloudflare Workers
 
 1. **Resources** (one-time, in the Cloudflare account that will host the site):
-   - `npx wrangler d1 create maskwell-enquiries` and `npx wrangler d1 create maskwell-enquiries-preview`. Paste the ids into `wrangler.jsonc` (top level and `previews`) and `site/worker/preview-db.jsonc`, then run `npm run db:migrate` and `npm run db:migrate:preview` in `site/`.
+   - `npx wrangler d1 create maskwell-waitlist` and `npx wrangler d1 create maskwell-waitlist-preview`. Paste the ids into `wrangler.jsonc` (top level and `previews`) and `site/worker/preview-db.jsonc`, then run `npm run db:migrate` and `npm run db:migrate:preview` in `site/`.
    - The rate limiter's `namespace_id`s in `wrangler.jsonc` must be unique in the account.
 2. **Workers Builds:** create the Worker `maskwell-site` from the GitHub repository.
    - Build command `npm ci && npm run build:ci`, root directory `site`, deploy command `npx wrangler deploy`.
@@ -42,13 +42,14 @@ Preview URLs answer unknown paths with a bare "Not found"; production serves the
 
 GitHub Actions (`.github/workflows/check.yml`) runs types, the Worker's tests, a dry-run Worker bundle, the production build, the OAuth client pin, the dev-note guard, the link check and the axe scan with the system set to light and to dark. Dependabot opens monthly update PRs. The check can't block a merge until `main` is protected.
 
-## Phase 4: the forms
+## Phase 4: the waitlist
 
-1. **Turnstile:** create a widget allowing `maskwell-site.bob-74c.workers.dev` and `maskwell.app`. Put its site key in `site/scripts/ci-build.mjs`. Until then production's forms say they aren't connected.
+The waitlist saves to D1 and sends no email: there's no Email Service binding, sender or inbox to set up.
+
+1. **Turnstile:** create a widget allowing `maskwell-site.bob-74c.workers.dev` and `maskwell.app`. Put its site key in `site/scripts/ci-build.mjs`. Until then production's form says it isn't connected and gives the support address.
 2. **The secret:** once the Worker has deployed with its bindings, `npx wrangler secret put TURNSTILE_SECRET`. In the dashboard, the type must be **Secret**, never Text, and ignore the "Update your Wrangler configuration" banner for it. Check secrets with `wrangler secret list`, never `wrangler versions view`, which prints plain variables in full.
-3. **Email Service:** the sender, `enquiries@parallelleaf.dev`, must be on a domain onboarded for sending. Each recipient must be a verified destination address (free on Workers Free); unverified recipients, such as automatic replies to visitors, need Workers Paid. A newly registered sending domain can sit on a spam blocklist for about a day, so register one well ahead.
-4. **Test:** send each form on a preview and on production. Enquiries land in D1 (`email_status` sent or failed) and in `support@maskwell.app`. Email Sending's activity log in the dashboard shows what happened after Cloudflare accepted a message.
-5. **The client's inbox:** once they've clicked Cloudflare's verification link, set `ENQUIRY_TO` and add the address to `allowed_destination_addresses` (top level only: previews keep the test inbox).
+3. **Test:** sign up on a preview and on production, then check the row: `npx wrangler d1 execute maskwell-waitlist --remote --command "SELECT * FROM waitlist ORDER BY joined_at DESC LIMIT 5"` (add `--config worker/preview-db.jsonc` and use `maskwell-waitlist-preview` for the preview). Delete test rows afterwards.
+4. **The privacy policy** must ship in the same release as the form, with its "Last updated" date set to the day it merges.
 
 ## Phase 5: launch
 
@@ -65,5 +66,7 @@ GitHub Actions (`.github/workflows/check.yml`) runs types, the Worker's tests, a
 
 ## Phase 6: after launch
 
-- Keep the redirects for at least a year.
-- Review counts, opening hours and other facts that age: put a reminder in the calendar.
+- **The launch email:** export the list with `npx wrangler d1 execute maskwell-waitlist --remote --json --command "SELECT email FROM waitlist"` and send one email from Fastmail, with every address in Bcc (or in batches). Delete the export when it's sent.
+- **The 90-day promise:** within 90 days of that email, `npx wrangler d1 execute maskwell-waitlist --remote --command "DELETE FROM waitlist"`, then take the form off the site. Put the date in the calendar the day the email goes.
+- **Deletion requests** before then: `DELETE FROM waitlist WHERE email = '<address, lower-case>'`.
+- **What people asked for:** `SELECT value AS service, count(*) FROM waitlist, json_each(providers) GROUP BY value ORDER BY 2 DESC`.

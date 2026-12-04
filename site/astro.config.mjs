@@ -8,5 +8,5 @@ export default defineConfig({
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   // Left out of the sitemap: the 404 page, and the page the Worker shows when a form posts without JavaScript.
-  integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') && !page.endsWith('/contact/not-sent/') })],
+  integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') && !page.endsWith('/waitlist/not-sent/') })],
 });

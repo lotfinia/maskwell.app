@@ -1,7 +1,7 @@
 {
   "$schema": "./site/node_modules/wrangler/config-schema.json",
   // The site in site/ is served as static assets. One small Worker (site/worker/index.ts) answers /api/*,
-  // which is the forms' POST /api/enquiry (DEPLOYMENT.md, Phase 4); every other request goes straight to the
+  // which is the waitlist's POST /api/waitlist (DEPLOYMENT.md, Phase 4); every other request goes straight to the
   // static files.
   // This config sits at the repository root so it works however Cloudflare runs it: production builds run in site/
   // (Wrangler finds this file by looking upwards), and branch previews run here with no build step of their own.
@@ -19,32 +19,22 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true },
+  // Workers Logs keeps only the Worker's own lines (event names, never an address or an answer). Invocation logs,
+  // which record each request's details, are off, as the Privacy Policy describes.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
 
-  // Production. The forms email the test inbox until the client's own inbox is verified in Cloudflare Email
-  // Service and added here and below (DEPLOYMENT.md, Phase 4). On any host not listed in PRODUCTION_HOSTS, the Worker
-  // ignores ENQUIRY_TO and uses TEST_INBOX and Turnstile's test secret, so previews and local runs can never reach
-  // the client. The Turnstile secret is a runtime secret, TURNSTILE_SECRET, set with `wrangler secret put`.
+  // Production. The waitlist sends no email, so there's no Email Service binding. On any host not listed in
+  // PRODUCTION_HOSTS, the Worker uses Turnstile's test secret, so previews and local runs never need the real one.
+  // The Turnstile secret is a runtime secret, TURNSTILE_SECRET, set with `wrangler secret put`.
   "vars": {
-    "PRODUCTION_HOSTS": "maskwell-site.bob-74c.workers.dev,maskwell.app,www.maskwell.app",
-    "MAIL_FROM": "enquiries@parallelleaf.dev",
-    "ENQUIRY_TO": "support@maskwell.app",
-    "TEST_INBOX": "support@maskwell.app"
+    "PRODUCTION_HOSTS": "maskwell-site.bob-74c.workers.dev,maskwell.app,www.maskwell.app"
   },
-  // Cloudflare enforces these lists itself, whatever the code does.
-  "send_email": [
-    {
-      "name": "EMAIL",
-      "allowed_sender_addresses": ["enquiries@parallelleaf.dev"],
-      "allowed_destination_addresses": ["support@maskwell.app"]
-    }
-  ],
-  // The backup copy of every enquiry. Create it with `wrangler d1 create maskwell-enquiries` and paste its id here.
+  // The waitlist. Create it with `wrangler d1 create maskwell-waitlist` and paste its id here.
   // Apply migrations by hand: `npm --prefix site run db:migrate`.
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "maskwell-enquiries",
+      "database_name": "maskwell-waitlist",
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "./site/worker/migrations"
     }
@@ -56,22 +46,12 @@
   // from the top level, so everything the Worker reads is repeated here, pointing at preview-only resources.
   "previews": {
     "vars": {
-      "PRODUCTION_HOSTS": "maskwell-site.bob-74c.workers.dev,maskwell.app,www.maskwell.app",
-      "MAIL_FROM": "enquiries@parallelleaf.dev",
-      "ENQUIRY_TO": "support@maskwell.app",
-      "TEST_INBOX": "support@maskwell.app"
+      "PRODUCTION_HOSTS": "maskwell-site.bob-74c.workers.dev,maskwell.app,www.maskwell.app"
     },
-    "send_email": [
-      {
-        "name": "EMAIL",
-        "allowed_sender_addresses": ["enquiries@parallelleaf.dev"],
-        "allowed_destination_addresses": ["support@maskwell.app"]
-      }
-    ],
     "d1_databases": [
       {
         "binding": "DB",
-        "database_name": "maskwell-enquiries-preview",
+        "database_name": "maskwell-waitlist-preview",
         "database_id": "00000000-0000-0000-0000-000000000000",
         "migrations_dir": "./site/worker/migrations"
       }

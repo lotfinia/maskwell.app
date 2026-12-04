@@ -1,16 +1,12 @@
 ---
-// What a form turns into once it has sent. It sits straight after its <form>, hidden. site.ts hides the form,
-// shows this, writes the visitor's address into [data-sent-email] and moves focus here. "Change it and send
-// again" brings the form back with every answer still in it.
-// Nothing emails the visitor automatically (the Worker emails only the client's inbox), so the panel says so.
-// If an automatic reply is ever added, change that sentence.
-import { site } from '../data/site';
-interface Props { level?: 2 | 3 }
-const { level = 2 } = Astro.props;
-const H = level === 2 ? 'h2' : 'h3';
+// What the waitlist form turns into once it has saved. It sits straight after the <form>, hidden. site.ts hides the
+// form, shows this, writes the visitor's address into [data-sent-email] and moves focus here. "Change it" brings the
+// form back with every answer still in it.
+// Nothing is emailed on signup, so the panel says so. If a confirmation email is ever added, change that sentence
+// and the Privacy Policy.
 ---
-<div class="sent" data-sent tabindex="-1" hidden>
-  <H class="sent__title">Sent. Thank you.</H>
-  <p>{site.name} will reply to <b data-sent-email></b>. There's no automatic email, so the next one you get will be from {site.short}.</p>
-  <p class="sent__more">Wrong address? <button class="sent__again" type="button" data-sent-again>Change it and send again</button></p>
+<div class="wl-sent" data-sent tabindex="-1" hidden>
+  <h3>You’re on the list.</h3>
+  <p>We’ll email <b data-sent-email></b> once, when Maskwell is on the App Store. There’s no confirmation email, and nothing else will follow.</p>
+  <p class="wl-hint">Wrong address? <button class="wl-again" type="button" data-sent-again>Change it</button></p>
 </div>

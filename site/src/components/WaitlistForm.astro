@@ -1,0 +1,46 @@
+---
+// The waitlist form. It posts to the Worker (PUBLIC_FORM_ENDPOINT, set by scripts/ci-build.mjs), which checks it and
+// saves it to D1; nothing is emailed. site.ts sends it with fetch, so the page never reloads; a browser that doesn't
+// run site.ts posts it as a page load, and the Worker answers with /waitlist/not-sent/.
+// The fields must match SPECS.waitlist in worker/fields.ts.
+import FormGuard from './FormGuard.astro';
+import Sent from './Sent.astro';
+import { direct } from '../data/site';
+import { PROVIDERS } from '../../worker/fields.ts';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+---
+<form class="wl-form" method="post" action={endpoint || undefined} data-form data-endpoint={endpoint} data-direct={direct()} novalidate>
+  <input type="hidden" name="form" value="waitlist" />
+  <div class="wl-field">
+    <label for="wl-email">Email</label>
+    <p class="wl-hint" id="wl-email-hint">A masked address works fine.</p>
+    <input id="wl-email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="wl-email-hint" />
+  </div>
+  <fieldset class="wl-services" aria-describedby="wl-services-hint">
+    <legend>Which masked email services do you use?</legend>
+    <p class="wl-hint" id="wl-services-hint">Tick any that apply. Maskwell works with Fastmail today, and your answers help decide what it supports next.</p>
+    <div class="wl-options">
+      {PROVIDERS.map((p) => (
+        <label class="wl-option">
+          <input type="checkbox" name="providers" value={p.id} checked={p.id === 'fastmail'} />
+          <span>{p.label}</span>
+        </label>
+      ))}
+    </div>
+    <div class="wl-field">
+      <label for="wl-other">Another service <span class="wl-opt">(optional)</span></label>
+      <input id="wl-other" name="other" type="text" maxlength="80" autocomplete="off" />
+    </div>
+  </fieldset>
+  <FormGuard action="waitlist" />
+  <p class="wl-status" data-status role="status" aria-live="polite" hidden></p>
+  <div class="wl-foot">
+    <button class="button" type="submit" data-submit><span data-submit-label>Join the waitlist</span></button>
+  </div>
+</form>
+<Sent />
+
+<script>
+  // Sends the form with fetch and runs the spam check (src/scripts/site.ts). Only pages with the form load it.
+  import '../scripts/site';
+</script>

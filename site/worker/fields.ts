@@ -1,12 +1,28 @@
-// What each form may send, and how the Worker cleans it (DEPLOYMENT.md, Phase 4).
+// What each form may send, and how the Worker cleans it.
 // Pure functions only, so `node --test` can run worker/fields.test.ts without the Workers runtime.
 //
-// To add a form: add its name to FORMS, its fields to SPECS and its title to FORM_TITLES, then build it like
-// src/components/ContactForm.astro (a hidden `form` input with the name, and <FormGuard action="..." />).
+// To add a form: add its name to FORMS and its fields to SPECS, then build it like
+// src/components/WaitlistForm.astro (a hidden `form` input with the name, and <FormGuard action="..." />).
 
-export const FORMS = ['contact'] as const;
+export const FORMS = ['waitlist'] as const;
 export type FormName = (typeof FORMS)[number];
 export const isFormName = (v: unknown): v is FormName => typeof v === 'string' && (FORMS as readonly string[]).includes(v);
+
+/**
+ * The masked-email services the waitlist asks about, in the order the form shows them. Fastmail comes first
+ * because it's the one Maskwell works with today. The ids are what D1 stores: never rename one, only add.
+ */
+export const PROVIDERS = [
+  { id: 'fastmail', label: 'Fastmail Masked Email' },
+  { id: 'icloud', label: 'iCloud+ Hide My Email' },
+  { id: 'duckduckgo', label: 'DuckDuckGo Email Protection' },
+  { id: 'firefox-relay', label: 'Firefox Relay' },
+  { id: 'simplelogin', label: 'SimpleLogin' },
+  { id: 'proton-pass', label: 'Proton Pass aliases' },
+  { id: 'addy', label: 'Addy.io' },
+  { id: 'cloaked', label: 'Cloaked' },
+] as const;
+export type ProviderId = (typeof PROVIDERS)[number]['id'];
 
 type Spec = {
   label: string;
@@ -16,21 +32,16 @@ type Spec = {
   multiline?: boolean;
   /** Several values under one name, such as a group of checkboxes. */
   many?: number;
+  /** The only values accepted. Anything else is invalid. */
+  options?: readonly string[];
 };
 
-// Field order here is the order they appear in the email.
 export const SPECS: Record<FormName, Record<string, Spec>> = {
-  contact: {
-    name: { label: 'Name', max: 120, required: true },
+  waitlist: {
     email: { label: 'Email', max: 254, required: true, email: true },
-    phone: { label: 'Phone', max: 40 },
-    message: { label: 'Message', max: 3000, required: true, multiline: true },
-    referral: { label: 'How they found us', max: 120 },
+    providers: { label: 'Services', max: 40, many: PROVIDERS.length, options: PROVIDERS.map((p) => p.id) },
+    other: { label: 'Another service', max: 80 },
   },
-};
-
-export const FORM_TITLES: Record<FormName, string> = {
-  contact: 'Website enquiry',
 };
 
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -50,16 +61,18 @@ export type Checked =
 
 /**
  * Checks one form's fields. Unknown fields are dropped, empty optional fields are left out, and anything
- * too long, missing or malformed that the visitor must fix is listed in `invalid`.
+ * too long, missing, malformed or not among a field's options is listed in `invalid`.
  */
 export function checkFields(form: FormName, get: (name: string) => string[]): Checked {
   const fields: Record<string, string | string[]> = {};
   const invalid: string[] = [];
   for (const [name, spec] of Object.entries(SPECS[form])) {
     const values = get(name).map((v) => clean(v, !!spec.multiline)).filter(Boolean);
+    const allowed = (v: string) => !spec.options || spec.options.includes(v);
     if (spec.many) {
-      if (values.length > spec.many || values.some((v) => v.length > spec.max)) invalid.push(name);
-      else if (values.length) fields[name] = [...new Set(values)];
+      const unique = [...new Set(values)];
+      if (unique.length > spec.many || unique.some((v) => v.length > spec.max || !allowed(v))) invalid.push(name);
+      else if (unique.length) fields[name] = unique;
       continue;
     }
     const v = values[0] ?? '';
@@ -67,7 +80,7 @@ export function checkFields(form: FormName, get: (name: string) => string[]): Ch
       if (spec.required) invalid.push(name);
       continue;
     }
-    if (v.length > spec.max || (spec.email && !emailOk(v))) {
+    if (v.length > spec.max || (spec.email && !emailOk(v)) || !allowed(v)) {
       invalid.push(name);
       continue;
     }
@@ -75,3 +88,6 @@ export function checkFields(form: FormName, get: (name: string) => string[]): Ch
   }
   return invalid.length ? { ok: false, invalid } : { ok: true, fields };
 }
+
+/** The key the waitlist is stored under: the address, lower-cased, so the same person isn't listed twice. */
+export const emailKey = (email: string) => email.trim().toLowerCase();

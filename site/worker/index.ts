@@ -1,14 +1,14 @@
-// The site's only server code (DEPLOYMENT.md, Phase 4). wrangler.jsonc sends /api/* here and every other
-// request straight to the static files in site/dist, so the pages themselves stay static.
+// The site's only server code. wrangler.jsonc sends /api/* here and every other request straight to the static
+// files in site/dist, so the pages themselves stay static.
 //
-// POST /api/enquiry takes the site's forms (worker/fields.ts lists them). A browser that didn't run the
-// site's script posts a form as a page load, with no Turnstile token, so it's sent straight to a page that says
-// nothing was sent (/contact/not-sent/). Otherwise, in order, it checks the request,
-// the rate limit, the honeypot, Turnstile and the fields; saves the enquiry to D1; then emails it, with Reply-To set
-// to the visitor. Once the enquiry is saved, the visitor is told it was sent, even if the email fails: the enquiry
-// is safe, and the failure is logged so it can be resent.
-import { checkFields, isFormName, type FormName } from './fields.ts';
-import { compose } from './email.ts';
+// POST /api/waitlist takes the waitlist form (worker/fields.ts). A browser that didn't run the site's script posts
+// it as a page load, with no Turnstile token, so it's sent straight to a page that says nothing was saved
+// (/waitlist/not-sent/). Otherwise, in order, it checks the request, the rate limit, the honeypot, Turnstile and the
+// fields, then saves the signup to D1. It sends no email to anyone.
+//
+// The answer is the same whether or not the address was already on the list, so the form can't be used to find
+// out who has signed up.
+import { checkFields, emailKey, isFormName, type FormName } from './fields.ts';
 
 type WorkerEnv = Env & {
   /** Runtime secret on the production Worker, set with `wrangler secret put TURNSTILE_SECRET`. */
@@ -27,7 +27,7 @@ const json = (body: Record<string, unknown>, status = 200, headers: Record<strin
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
   });
 
-// Logs carry no personal details: only the form, the enquiry's id and what happened.
+// Logs carry no personal details: never the address or the answers, only the form and what happened.
 const log = (event: string, detail: Record<string, unknown> = {}) => console.log(JSON.stringify({ event, ...detail }));
 
 const isProductionHost = (env: WorkerEnv, hostname: string) =>
@@ -40,18 +40,6 @@ function sameOrigin(request: Request, url: URL): boolean {
     return new URL(origin).host === url.host;
   } catch {
     return false;
-  }
-}
-
-/** The page the form was on, for the email, if the browser said and it's this site. */
-function pageOf(request: Request, url: URL): string | undefined {
-  const referer = request.headers.get('Referer');
-  if (!referer) return undefined;
-  try {
-    const r = new URL(referer);
-    return r.host === url.host ? `${r.origin}${r.pathname}` : undefined;
-  } catch {
-    return undefined;
   }
 }
 
@@ -77,12 +65,12 @@ function isPageLoad(request: Request): boolean {
   return /text\/html/i.test(request.headers.get('Accept') ?? '');
 }
 
-async function enquiry(request: Request, env: WorkerEnv, url: URL): Promise<Response> {
+async function signup(request: Request, env: WorkerEnv, url: URL): Promise<Response> {
   if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405, { Allow: 'POST' });
   // Without the script there's no Turnstile token, so this could never send. Nothing is read or saved.
   if (isPageLoad(request)) {
-    log('enquiry.no-script');
-    return new Response(null, { status: 303, headers: { Location: '/contact/not-sent/', 'Cache-Control': 'no-store' } });
+    log('waitlist.no-script');
+    return new Response(null, { status: 303, headers: { Location: '/waitlist/not-sent/', 'Cache-Control': 'no-store' } });
   }
   if (!sameOrigin(request, url)) return json({ ok: false, error: 'origin' }, 403);
 
@@ -97,11 +85,11 @@ async function enquiry(request: Request, env: WorkerEnv, url: URL): Promise<Resp
     try {
       const { success } = await env.LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'unknown' });
       if (!success) {
-        log('enquiry.rate-limited');
+        log('waitlist.rate-limited');
         return json({ ok: false, error: 'rate-limited' }, 429, { 'Retry-After': '60' });
       }
     } catch (err) {
-      log('enquiry.rate-limit-error', { error: String(err) });
+      log('waitlist.rate-limit-error', { error: String(err) });
     }
   }
 
@@ -118,14 +106,14 @@ async function enquiry(request: Request, env: WorkerEnv, url: URL): Promise<Resp
 
   // People never see this field; anything that fills it in is a bot. Say "sent" and drop it.
   if (text('website').some((v) => v.trim())) {
-    log('enquiry.honeypot', { form });
+    log('waitlist.honeypot', { form });
     return json({ ok: true });
   }
 
   const production = isProductionHost(env, url.hostname);
   const secret = production ? env.TURNSTILE_SECRET : TURNSTILE_TEST_SECRET;
   if (!secret) {
-    log('enquiry.no-turnstile-secret', { form });
+    log('waitlist.no-turnstile-secret', { form });
     return json({ ok: false, error: 'not-configured' }, 503);
   }
   const token = text('cf-turnstile-response')[0];
@@ -133,52 +121,39 @@ async function enquiry(request: Request, env: WorkerEnv, url: URL): Promise<Resp
   try {
     const check = await turnstilePasses(token, secret, form, url.hostname, production);
     if (!check.ok) {
-      log('enquiry.turnstile-failed', { form, why: check.why });
+      log('waitlist.turnstile-failed', { form, why: check.why });
       return json({ ok: false, error: 'spam-check' }, 403);
     }
   } catch (err) {
-    log('enquiry.turnstile-error', { form, error: String(err) });
+    log('waitlist.turnstile-error', { form, error: String(err) });
     return json({ ok: false, error: 'spam-check' }, 403);
   }
 
   const checked = checkFields(form, text);
   if (!checked.ok) return json({ ok: false, error: 'invalid', fields: checked.invalid }, 400);
 
-  const id = crypto.randomUUID();
-  const receivedAt = new Date();
+  const now = new Date().toISOString();
+  const providers = JSON.stringify(checked.fields.providers ?? []);
+  const other = typeof checked.fields.other === 'string' ? checked.fields.other : null;
   try {
-    await env.DB.prepare('INSERT INTO enquiries (id, received_at, form, data) VALUES (?, ?, ?, ?)')
-      .bind(id, receivedAt.toISOString(), form, JSON.stringify(checked.fields))
+    await env.DB.prepare(
+      `INSERT INTO waitlist (email, providers, other, joined_at, updated_at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (email) DO UPDATE SET providers = excluded.providers, other = excluded.other, updated_at = excluded.updated_at`,
+    )
+      .bind(emailKey(String(checked.fields.email)), providers, other, now, now)
       .run();
   } catch (err) {
-    log('enquiry.save-failed', { form, error: String(err) });
+    log('waitlist.save-failed', { form, error: String(err) });
     return json({ ok: false, error: 'save' }, 500);
   }
-
-  const to = production ? env.ENQUIRY_TO : env.TEST_INBOX;
-  const { subject, text: body } = compose(form, checked.fields, { receivedAt, page: pageOf(request, url), test: !production });
-  const visitor = { name: String(checked.fields.name), email: String(checked.fields.email) };
-  let status = 'sent';
-  let error: string | null = null;
-  try {
-    await env.EMAIL.send({ from: { name: 'Maskwell website', email: env.MAIL_FROM }, to, replyTo: visitor, subject, text: body });
-  } catch (err) {
-    status = 'failed';
-    error = String(err).slice(0, 500);
-  }
-  try {
-    await env.DB.prepare('UPDATE enquiries SET email_status = ?, email_error = ? WHERE id = ?').bind(status, error, id).run();
-  } catch (err) {
-    log('enquiry.status-not-saved', { id, error: String(err) });
-  }
-  log(status === 'sent' ? 'enquiry.sent' : 'enquiry.email-failed', { form, id, ...(error ? { error } : {}) });
+  log('waitlist.saved', { form });
   return json({ ok: true });
 }
 
 export default {
   async fetch(request, env, _ctx): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === '/api/enquiry' || url.pathname === '/api/enquiry/') return enquiry(request, env, url);
+    if (url.pathname === '/api/waitlist' || url.pathname === '/api/waitlist/') return signup(request, env, url);
     if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not-found' }, 404);
     return env.ASSETS.fetch(request);
   },

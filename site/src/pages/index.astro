@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import WaitlistForm from '../components/WaitlistForm.astro';
 ---
 <Page
   title="Maskwell: A Fastmail address for every site"
@@ -14,6 +15,7 @@ import Page from '../layouts/Page.astro';
           <p class="badge">Coming soon to the App Store</p>
           <h1>A different Fastmail address for every site.</h1>
           <p class="lede">Maskwell makes a Fastmail masked email right in the sign-up form, fills it in, and copies it, in Safari on your Mac, iPhone, and iPad. No trip to Fastmail’s settings, no switching apps.</p>
+          <p class="hero-cta"><a class="button" href="#waitlist">Join the waitlist</a></p>
           <p class="meta">For Mac, iPhone, and iPad · Requires a Fastmail account</p>
         </div>
 
@@ -71,8 +73,21 @@ import Page from '../layouts/Page.astro';
           <article class="card">
             <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>
             <h3>Private by design</h3>
-            <p>Maskwell talks only to Fastmail. Your sign-in stays in your device’s Keychain, and it can’t read your mail. We never see your addresses.</p>
+            <p>Maskwell talks only to Fastmail. Your sign-in stays in your device’s Keychain, and it can’t read your mail. We never see the addresses it makes.</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="waitlist" id="waitlist" aria-labelledby="waitlist-title">
+      <div class="wrap">
+        <div class="waitlist-panel">
+          <div class="waitlist-intro">
+            <h2 id="waitlist-title">Join the waitlist</h2>
+            <p>We’ll email you once, when Maskwell is on the App Store. That’s the only email you’ll get, and we delete the list within 90 days of sending it.</p>
+            <p class="waitlist-fine"><a href="/privacy/#waitlist">How the waitlist handles your address</a></p>
+          </div>
+          <WaitlistForm />
         </div>
       </div>
     </section>

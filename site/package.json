@@ -17,9 +17,9 @@
     "build:ci": "node scripts/ci-build.mjs",
     "preview": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:migrate": "wrangler d1 migrations apply maskwell-enquiries --remote",
-    "db:migrate:preview": "wrangler d1 migrations apply maskwell-enquiries-preview --remote --config worker/preview-db.jsonc",
-    "db:migrate:local": "wrangler d1 migrations apply maskwell-enquiries --local",
+    "db:migrate": "wrangler d1 migrations apply maskwell-waitlist --remote",
+    "db:migrate:preview": "wrangler d1 migrations apply maskwell-waitlist-preview --remote --config worker/preview-db.jsonc",
+    "db:migrate:local": "wrangler d1 migrations apply maskwell-waitlist --local",
     "check:oauth": "node scripts/check-oauth-client.mjs"
   },
   "dependencies": {

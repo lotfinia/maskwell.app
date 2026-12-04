@@ -1,0 +1,11 @@
+---
+// The Worker sends a waitlist signup here when the browser posted it without running the site's script: the spam
+// check needs JavaScript, so nothing was read or saved.
+import Page from '../../layouts/Page.astro';
+import { site } from '../../data/site';
+---
+<Page title="Not saved · Maskwell" description="The waitlist needs JavaScript for its spam check." noindex mainClass="legal">
+  <h1>That didn’t go through</h1>
+  <p class="updated">Nothing was saved.</p>
+  <p>The waitlist uses a quick spam check that needs JavaScript, and it didn’t run in this browser. Turn JavaScript on and <a href="/#waitlist">try again</a>, or email <a href={`mailto:${site.email}?subject=Maskwell%20waitlist`}>{site.email}</a> and we’ll add you by hand.</p>
+</Page>
