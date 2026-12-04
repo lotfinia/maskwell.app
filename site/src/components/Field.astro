@@ -1,0 +1,29 @@
+---
+// One labelled form field: an input, a select (with `options`) or a textarea (with `rows`).
+interface Props {
+  label: string;
+  name: string;
+  id?: string;
+  type?: 'text' | 'email' | 'tel';
+  required?: boolean;
+  autocomplete?: string;
+  options?: string[];
+  rows?: number;
+  hint?: string;
+}
+const { label, name, id = `f-${name}`, type = 'text', required = false, autocomplete, options, rows, hint } = Astro.props;
+const hintId = hint ? `${id}-hint` : undefined;
+---
+<div class="field">
+  <label for={id}>{label}{!required && <span class="field__opt"> (optional)</span>}</label>
+  {hint && <p class="field__hint" id={hintId}>{hint}</p>}
+  {options ? (
+    <select id={id} name={name} aria-describedby={hintId}>
+      {options.map((o, i) => <option value={i === 0 ? '' : o}>{o}</option>)}
+    </select>
+  ) : rows ? (
+    <textarea id={id} name={name} rows={rows} required={required} aria-describedby={hintId}></textarea>
+  ) : (
+    <input id={id} name={name} type={type} autocomplete={autocomplete} required={required} aria-describedby={hintId} />
+  )}
+</div>

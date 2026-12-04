@@ -177,3 +177,8 @@ h1 { margin: 16px 0 0; font-size: clamp(40px, 6vw, 64px); line-height: 1.04; fon
   .toast { font-size: 13px; }
   .toast small { display: none; }
 }
+
+/* Skip link: hidden until it has keyboard focus */
+
+.skip { position: absolute; left: 16px; top: -100px; z-index: 10; padding: 10px 16px; border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 600; text-decoration: none; }
+.skip:focus { top: 16px; }

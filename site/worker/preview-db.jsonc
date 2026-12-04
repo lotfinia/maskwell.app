@@ -1,0 +1,14 @@
+// Only for `npm run db:migrate:preview`. Wrangler's migration commands look databases up in the config's top level,
+// and the preview database lives in ../../wrangler.jsonc's `previews` block, so this points them at it.
+// Nothing deploys with this file.
+{
+  "name": "maskwell-site-preview-db",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "maskwell-enquiries-preview",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "./migrations"
+    }
+  ]
+}

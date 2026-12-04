@@ -1,0 +1,25 @@
+---
+// The contact form. It posts to the Worker (PUBLIC_FORM_ENDPOINT, set by scripts/ci-build.mjs), which checks it,
+// saves a copy to D1 and emails the client. site.ts sends it with fetch, so the page never reloads; a browser that
+// doesn't run site.ts posts it as a page load, and the Worker answers with /contact/not-sent/.
+// The fields must match SPECS.contact in worker/fields.ts.
+import Field from './Field.astro';
+import FormGuard from './FormGuard.astro';
+import Sent from './Sent.astro';
+import { direct } from '../data/site';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+---
+<form class="form" method="post" action={endpoint || undefined} data-contact-form data-endpoint={endpoint} data-direct={direct()} novalidate>
+  <input type="hidden" name="form" value="contact" />
+  <Field label="Your name" name="name" autocomplete="name" required />
+  <Field label="Your email" name="email" type="email" autocomplete="email" required />
+  <Field label="Your phone" name="phone" type="tel" autocomplete="tel" />
+  <Field label="Your message" name="message" rows={6} required />
+  <Field label="How did you find us?" name="referral" options={['Choose one', 'A search engine', 'A friend or family member', 'Social media', 'Something else']} />
+  <FormGuard action="contact" />
+  <p class="form__status" data-status role="status" aria-live="polite" hidden></p>
+  <div class="form__foot">
+    <button class="btn" type="submit" data-submit><span data-submit-label>Send</span></button>
+  </div>
+</form>
+<Sent />

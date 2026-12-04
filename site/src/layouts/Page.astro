@@ -1,0 +1,15 @@
+---
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props { title: string; description?: string; ogTitle?: string; ogDescription?: string; noindex?: boolean; mainClass?: string }
+const { mainClass, ...rest } = Astro.props;
+---
+<Base {...rest}>
+  <Header />
+  <main id="main" class={mainClass}>
+    <slot />
+  </main>
+  <Footer />
+</Base>
