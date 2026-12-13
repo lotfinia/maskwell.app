@@ -35,7 +35,7 @@
     {
       "binding": "DB",
       "database_name": "maskwell-waitlist",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "86401dab-a977-4a52-803b-262b1e90de90",
       "migrations_dir": "./site/worker/migrations"
     }
   ],
@@ -52,7 +52,7 @@
       {
         "binding": "DB",
         "database_name": "maskwell-waitlist-preview",
-        "database_id": "00000000-0000-0000-0000-000000000000",
+        "database_id": "6f5872f0-bdfc-40c5-8de9-c51de4cf82ca",
         "migrations_dir": "./site/worker/migrations"
       }
     ],
