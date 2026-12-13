@@ -20,17 +20,19 @@ Maskwell's own domain, so this was a look rather than a full audit (3 December 2
 
 ## Phase 1: the repository
 
-- [x] Repository: `lotfinia/maskwell.app` (the GitHub Pages repository, reused so its history stays). The Workers site is on the branch `workers-migration`; `main` keeps serving GitHub Pages until Phase 5.
+- [x] Repository: `lotfinia/maskwell.app` (the GitHub Pages repository, reused so its history stays). The Workers site is on the branch `workers-migration`; `main` still serves GitHub Pages (see Phase 2 before merging).
 - [x] `site/package-lock.json` committed (Cloudflare's preview builds run `npm ci`).
 - [x] Pages ported from the static site with identical text; `style.css`, the icons and `og-icon.png` keep their design and addresses.
 - [x] `oauth/client.json` served byte for byte at the same address, with the same `Access-Control-Allow-Origin: *` (`site/public/_headers`). `npm run check:oauth` fails the build if its hash changes.
 
 ## Phase 2: Cloudflare Workers
 
-1. **Resources** (one-time, in the Cloudflare account that will host the site):
-   - `npx wrangler d1 create maskwell-waitlist` and `npx wrangler d1 create maskwell-waitlist-preview`. Paste the ids into `wrangler.jsonc` (top level and `previews`) and `site/worker/preview-db.jsonc`, then run `npm run db:migrate` and `npm run db:migrate:preview` in `site/`.
-   - The rate limiter's `namespace_id`s in `wrangler.jsonc` must be unique in the account.
+1. **Resources:**
+   - [x] D1 `maskwell-waitlist` and `maskwell-waitlist-preview` created on 13 December 2026, their ids in `wrangler.jsonc` and `site/worker/preview-db.jsonc`, and the migrations applied. After adding a migration, run `npm run db:migrate` and `npm run db:migrate:preview` in `site/`.
+   - [ ] The rate limiter's `namespace_id`s in `wrangler.jsonc` (1003 and 1004) must be unique in the account. No project on the owner's Mac uses them; check any Worker that isn't there.
+   - [ ] **Free `main` for the new site.** GitHub Pages serves `main`, and the new site has no `index.html` at the root, so merging it would take maskwell.app down. First push the current `main` as a `gh-pages` branch and point Pages' source at it, then check the live pages and `/oauth/client.json`.
 2. **Workers Builds:** create the Worker `maskwell-site` from the GitHub repository.
+   - Production branch `main`, never `workers-migration`: `site/scripts/ci-build.mjs` treats every other branch as a preview and builds in Turnstile's test key, which the production Worker rejects.
    - Build command `npm ci && npm run build:ci`, root directory `site`, deploy command `npx wrangler deploy`.
    - Build watch paths: `site/*` and `wrangler.jsonc`, so documentation-only merges don't rebuild production.
    - Branch builds ignore those settings: they run `npx wrangler preview` from the repository root with nothing installed. That's why `wrangler.jsonc` sits at the root with its own `build.command`, and why `previews` repeats every binding (previews inherit none).

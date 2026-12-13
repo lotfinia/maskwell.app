@@ -1,6 +1,17 @@
-# Handoff: where things stand (3 December 2026)
+# Handoff: maskwell.app
 
-The website for Maskwell. Read this first in a new session, then the files it points to.
+The marketing site for Maskwell, with its waitlist, privacy policy, terms and OAuth client document. Read this first in a new session, then the files it points to.
+
+<!-- status:start -->
+## Status (13 December 2026)
+
+- **State:** moving from GitHub Pages to Cloudflare Workers, with a new waitlist, on the branch `workers-migration`.
+- **Live:** https://maskwell.app (still GitHub Pages, from `main`).
+- **In flight:** `workers-migration` is pushed, with no PR yet. **Merging it into `main` takes the live site down** until GitHub Pages serves from another branch or the DNS cutover is done.
+- **Next:** move GitHub Pages to its own branch, connect Workers Builds, create the Turnstile widget, then the cutover (DEPLOYMENT.md, Phases 2, 4 and 5).
+- **Waiting on:** the owner, for the registrar of `maskwell.app`, Workers Builds and Turnstile.
+- **Checks:** `npm run check:all` in `site/`; GitHub Actions runs the same on pull requests.
+<!-- status:end -->
 
 ## Key files
 
@@ -14,9 +25,10 @@ The website for Maskwell. Read this first in a new session, then the files it po
 ## Where things stand
 
 - **Live site:** still GitHub Pages from `main`, with DNS and mail at Fastmail.
-- **Workers site:** on the branch `workers-migration` of `lotfinia/maskwell.app`. Not deployed to Cloudflare yet; will preview at https://maskwell-site.bob-74c.workers.dev (noindex until launch).
+- **Workers site:** on the branch `workers-migration` of `lotfinia/maskwell.app`. Not deployed to Cloudflare yet; it will be at https://maskwell-site.bob-74c.workers.dev (noindex until launch).
 - **Phase 1 done (3 December 2026):** built from the client-site starter, with the home, privacy and terms pages ported word for word and Maskwell's own `style.css` (light and dark). The colour-scheme switch and the template's design system were removed. `oauth/client.json` is served unchanged and pinned by `npm run check:oauth`.
 - **Phase 2 done (4 December 2026):** the waitlist form (`#waitlist` on the home page, with a "Join the waitlist" button in the hero) saves one row per address to D1 and emails no one. Turnstile loads only once someone starts using the form. The privacy policy and the "Private by design" card are updated to match. Tested locally end to end: signup saved, resubmitting updates the same row, the no-JavaScript fallback saves nothing.
+- **Databases created (13 December 2026):** D1 `maskwell-waitlist` and `maskwell-waitlist-preview` (eastern North America), both migrated and empty.
 
 ## Decisions already made (don't reopen without the user)
 
@@ -28,12 +40,14 @@ The website for Maskwell. Read this first in a new session, then the files it po
 
 ## Open items
 
+- GitHub Pages needs its own branch before `workers-migration` can merge (DEPLOYMENT.md, Phase 2).
+- Rate-limiter ids 1003 and 1004 don't clash with any project on the owner's Mac; the Cloudflare account itself hasn't been checked.
 - The registrar for `maskwell.app` (needed for Phase 5).
 - The privacy policy's "Last updated" says December 4, 2026; set it to the day this merges.
 
 ## Next steps
 
-1. Push the branch, create the Cloudflare resources and connect Workers Builds (DEPLOYMENT.md, Phases 2 and 4). Point production at `workers-migration` until the cutover, because merging it into `main` takes the GitHub Pages site down.
+1. Move GitHub Pages to its own branch, then connect Workers Builds and create the Turnstile widget (DEPLOYMENT.md, Phases 2 and 4).
 2. The cutover (Phase 5).
 
 ## Working on it
