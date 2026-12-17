@@ -1,42 +1,17 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privacy Policy · Maskwell</title>
-  <meta name="description" content="How Maskwell handles your data: it talks only to Fastmail, keeps your sign-in in your device’s Keychain, and collects nothing.">
-  <meta name="theme-color" content="#F7F7FA" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0B0B0F" media="(prefers-color-scheme: dark)">
-  <link rel="canonical" href="https://maskwell.app/privacy/">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-  <link rel="stylesheet" href="../style.css">
-</head>
-<body>
-  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-    <symbol id="mask" viewBox="1.5 4 21 16"><path d="M12 6c-3.9 0-7.6.9-9.6 1.8-.5.2-.7.8-.5 1.3.7 2.2 1.6 5.6 4.6 6.6 2 .7 3.4-.5 4.2-1.7.4-.6.8-.9 1.3-.9s.9.3 1.3.9c.8 1.2 2.2 2.4 4.2 1.7 3-1 3.9-4.4 4.6-6.6.2-.5 0-1.1-.5-1.3C19.6 6.9 15.9 6 12 6Zm-4.8 5.9c-1 0-1.9-.6-2.3-1.3.9-.5 2.6-.8 3.7-.2.4.2.3.6.1.8-.4.4-.9.7-1.5.7Zm9.6 0c-.6 0-1.1-.3-1.5-.7-.2-.2-.3-.6.1-.8 1.1-.6 2.8-.3 3.7.2-.4.7-1.3 1.3-2.3 1.3Z"/></symbol>
-  </svg>
-
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="../index.html"><span class="app-icon" aria-hidden="true"><svg><use href="#mask"/></svg></span>Maskwell</a>
-      <nav aria-label="Site">
-        <a href="../privacy/index.html" aria-current="page">Privacy</a>
-        <a href="../terms/index.html">Terms</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="legal">
+---
+import Page from '../../layouts/Page.astro';
+---
+<Page title="Privacy Policy · Maskwell" description="How Maskwell handles your data: the app talks only to Fastmail and collects nothing, and the website keeps only the address you give its waitlist." mainClass="legal">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated November 17, 2026</p>
+    <p class="updated">Last updated December 4, 2026</p>
 
     <div class="summary">
-      <p><strong>The short version.</strong> Maskwell has no servers and collects nothing.</p>
+      <p><strong>The short version.</strong> The Maskwell app has no servers and collects nothing. This website keeps only what you give its waitlist.</p>
       <ul>
         <li>The app talks only to Fastmail, to create and manage masked emails in your account.</li>
         <li>Your Fastmail sign-in stays in your device’s Keychain. It isn’t synced or backed up, and we never receive it.</li>
         <li>Maskwell can’t read, send, or delete your mail. It asks Fastmail only for access to masked emails.</li>
+        <li>If you join the waitlist, we keep your email address and the services you tick, use them only to email you once when Maskwell launches, and delete them within 90 days of that email.</li>
         <li>No analytics, no advertising, no tracking, in the app or on this website.</li>
       </ul>
     </div>
@@ -74,34 +49,32 @@
     <p>Maskwell includes no analytics or crash-reporting code. If you choose to share analytics with app developers in your device’s settings, Apple may give us anonymous crash reports and usage statistics. You can turn this off in Settings › Privacy &amp; Security › Analytics &amp; Improvements.</p>
 
     <h2>This website</h2>
-    <p>maskwell.app uses no cookies, analytics, advertising, or third-party scripts. Like any website, its hosting provider may briefly keep standard server logs, such as IP addresses and the pages requested, to operate and protect the site.</p>
+    <p>maskwell.app is hosted by Cloudflare. It sets no cookies of its own and uses no analytics or advertising. Like any website, its host may briefly keep standard server logs, such as IP addresses and the pages requested, to operate and protect the site. We don’t keep logs of individual visits ourselves; the site records only what happened to a waitlist signup, such as saved or turned away as spam, never who sent it.</p>
+    <p>The waitlist form is the only part of the site that loads a third-party script: Cloudflare Turnstile, which checks that a person, not a bot, is signing up. It loads only once you start filling in the form, not when you open a page. It looks at signals from your browser to make that check, and Cloudflare’s handling of them is covered by its <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy addendum</a>. We don’t send Cloudflare your IP address for the check, and we receive only whether it passed.</p>
+
+    <h2 id="waitlist">If you join the waitlist</h2>
+    <p>The waitlist keeps:</p>
+    <ul>
+      <li>the email address you enter (a masked address is fine);</li>
+      <li>the masked email services you tick, and another service if you type one;</li>
+      <li>when you signed up, and when you last changed your answers.</li>
+    </ul>
+    <p>It doesn’t keep your IP address, your browser’s details, or anything from the spam check. Signing up again with the same address replaces your earlier answers rather than adding a second entry.</p>
+    <p>We use your address only to send you one email when Maskwell is available on the App Store. We send no confirmation email and nothing else. We count the services people tick to decide which ones Maskwell should support next; those counts aren’t linked to anyone.</p>
+    <p>The list is stored with Cloudflare, which hosts this website, and only Parallel Leaf can read it. We send the launch email from our own Fastmail account. We never sell, rent, or share the list with anyone else, or use it for advertising. We delete the whole list within 90 days of sending the launch email, and we delete your entry sooner whenever you ask.</p>
 
     <h2>If you email us</h2>
     <p>If you write to us, we use your email address and message only to reply, and keep them only as long as needed for that.</p>
 
     <h2>Children</h2>
-    <p>Maskwell is not directed at children and collects no information from anyone, including children.</p>
+    <p>Maskwell is not directed at children. The app collects no information from anyone, and the waitlist is not meant for children under 13; if you believe a child has joined it, tell us and we’ll delete the entry.</p>
 
     <h2>Your rights</h2>
-    <p>Because we hold no personal data from the app, there is nothing for us to access, correct, export, or delete. Your masked emails live in your Fastmail account, where you can manage or delete them, and you can remove everything Maskwell keeps on a device by signing out and deleting the app. Masked emails you created remain in your Fastmail account after you delete Maskwell.</p>
+    <p>If you joined the waitlist, you can ask us at any time for a copy of your entry, to correct it, or to delete it: write to <a href="mailto:support@maskwell.app">support@maskwell.app</a> from that address, or tell us the address. Beyond the waitlist and any email you send us, we hold no personal data, and the app gives us none, so there is nothing else for us to access, correct, export, or delete. Your masked emails live in your Fastmail account, where you can manage or delete them, and you can remove everything Maskwell keeps on a device by signing out and deleting the app. Masked emails you created remain in your Fastmail account after you delete Maskwell.</p>
 
     <h2>Changes to this policy</h2>
     <p>If Maskwell’s handling of data changes, for example to support other email providers, we will update this page and the date at the top before the change ships.</p>
 
     <h2>Contact</h2>
     <p>Questions about privacy: <a href="mailto:support@maskwell.app">support@maskwell.app</a>.</p>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap">
-      <p>© 2026 Parallel Leaf LLC</p>
-      <nav aria-label="Legal">
-        <a href="../privacy/index.html">Privacy Policy</a>
-        <a href="../terms/index.html">Terms of Use</a>
-        <a href="mailto:support@maskwell.app">support@maskwell.app</a>
-      </nav>
-      <p class="fine">Fastmail is a trademark of Fastmail Pty Ltd. Maskwell is an independent app, not made or endorsed by Fastmail. Mac, iPhone, iPad, Safari, and App Store are trademarks of Apple Inc.</p>
-    </div>
-  </footer>
-</body>
-</html>
+</Page>

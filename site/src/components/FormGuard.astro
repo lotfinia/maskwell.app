@@ -1,0 +1,28 @@
+---
+// Spam protection for the waitlist form (DEPLOYMENT.md, Phase 4). Goes inside the form, just before .wl-foot.
+// - A honeypot field that people never see or reach; the Worker drops anything that fills it in.
+// - Cloudflare Turnstile, rendered by src/scripts/site.ts. It stays invisible unless Cloudflare needs the visitor
+//   to tick a box. It's only there when the form has somewhere to send (PUBLIC_FORM_ENDPOINT) and a site key
+//   (PUBLIC_TURNSTILE_SITE_KEY, set by scripts/ci-build.mjs: the real key on main, Turnstile's test key elsewhere).
+import type { FormName } from '../../worker/fields.ts';
+interface Props { action: FormName }
+const { action } = Astro.props;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+---
+<div class="form__trap" hidden>
+  <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+</div>
+{siteKey && endpoint && <div class="form__check" data-turnstile data-sitekey={siteKey} data-action={action}></div>}
+
+<style>
+  /* Out of the form's grid, so it adds no gap, until Cloudflare asks for a tick (site.ts sets data-asking).
+     It stays rendered while hidden, because the check runs inside it. */
+  .form__check:not([data-asking]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>

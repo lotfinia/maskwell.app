@@ -1,0 +1,38 @@
+{
+  "name": "maskwell-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check && npm run check:worker",
+    "check:worker": "wrangler types worker/worker-configuration.d.ts --strict-vars=false && tsc -p worker && node --test worker/fields.test.ts",
+    "check:notes": "node scripts/check-dev-notes.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "check:all": "npm run check && npm run build && npm run check:oauth && npm run check:notes && npm run check:links && npm run check:a11y",
+    "build": "astro build",
+    "build:preview": "PUBLIC_SHOW_TODOS=true astro build",
+    "build:ci": "node scripts/ci-build.mjs",
+    "preview": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply maskwell-waitlist --remote",
+    "db:migrate:preview": "wrangler d1 migrations apply maskwell-waitlist-preview --remote --config worker/preview-db.jsonc",
+    "db:migrate:local": "wrangler d1 migrations apply maskwell-waitlist --local",
+    "check:oauth": "node scripts/check-oauth-client.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "axe-core": "4.14.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.166.0"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

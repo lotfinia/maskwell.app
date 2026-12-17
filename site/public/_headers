@@ -1,0 +1,5 @@
+# Maskwell's OAuth client ID is this document's URL: Fastmail fetches it during sign-in.
+# GitHub Pages served it with these headers; keep them.
+/oauth/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=600
