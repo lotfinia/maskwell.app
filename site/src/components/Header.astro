@@ -4,8 +4,9 @@ const current = (path: string) => (here === path ? 'page' : undefined);
 ---
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/"><span class="app-icon" aria-hidden="true"><svg><use href="#mask"/></svg></span>Maskwell</a>
+    <a class="brand" href="/" aria-current={current('/')}><span class="app-icon" aria-hidden="true"><svg><use href="#mask"/></svg></span>Maskwell</a>
     <nav aria-label="Site">
+      <a href="/#waitlist">Waitlist</a>
       <a href="/privacy/" aria-current={current('/privacy/')}>Privacy</a>
       <a href="/terms/" aria-current={current('/terms/')}>Terms</a>
     </nav>

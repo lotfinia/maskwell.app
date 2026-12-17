@@ -8,87 +8,190 @@ import WaitlistForm from '../components/WaitlistForm.astro';
   ogTitle="Maskwell"
   ogDescription="A different Fastmail address for every site, right in the sign-up form. Coming soon for Mac, iPhone, and iPad."
 >
-    <section class="hero">
-      <div class="wrap">
-        <div>
-          <span class="app-icon" aria-hidden="true"><svg><use href="#mask"/></svg></span>
-          <p class="badge">Coming soon to the App Store</p>
-          <h1>A different Fastmail address for every site.</h1>
-          <p class="lede">Maskwell makes a Fastmail masked email right in the sign-up form, fills it in, and copies it, in Safari on your Mac, iPhone, and iPad. No trip to Fastmail’s settings, no switching apps.</p>
-          <p class="hero-cta"><a class="button" href="#waitlist">Join the waitlist</a></p>
-          <p class="meta">For Mac, iPhone, and iPad · Requires a Fastmail account</p>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Safari extension &amp; app · Mac, iPhone, and iPad</p>
+        <h1>A different Fastmail address for every site.</h1>
+        <p class="lede">Maskwell creates a Fastmail masked email right inside the sign-up form, fills it in, and copies it to your clipboard. No switching apps, no digging through Fastmail settings.</p>
+        <div class="hero-actions">
+          <a class="button" href="#waitlist">Get notified at launch</a>
+          <p class="meta">Coming soon to the App Store · Fastmail first</p>
         </div>
+      </div>
 
-        <div class="demo" role="img" aria-label="A sign-up form in Safari. Maskwell’s mask button sits in the email field, which now holds a new masked email, and a notice says it was copied and tagged with the site.">
+      <div class="demo-wrap" data-demo>
+        <div class="demo" role="region" aria-label="Interactive Safari sign-up form preview showing Maskwell filling a masked email for northwoodbooks.shop">
           <div class="demo-bar" aria-hidden="true">
             <div class="demo-dots"><span></span><span></span><span></span></div>
-            <div class="demo-url"><span>example.com</span></div>
-          </div>
-          <div class="demo-body" aria-hidden="true">
-            <p class="demo-title">Create your account</p>
-            <div class="field">
-              <span class="field-label">Name</span>
-              <div class="field-box"><span class="field-value">Alex Morgan</span></div>
+            <div class="demo-url">
+              <svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></svg>
+              <span>northwoodbooks.shop</span>
             </div>
+            <div class="demo-browser">Safari</div>
+          </div>
+
+          <div class="demo-body">
+            <p class="demo-site" aria-hidden="true">Northwood Books</p>
+            <p class="demo-title" aria-hidden="true">Create your account</p>
+
+            <div class="field" aria-hidden="true">
+              <span class="field-label">Name</span>
+              <div class="field-box"><span class="field-value">Clara Bennett</span></div>
+            </div>
+
             <div class="field">
-              <span class="field-label">Email</span>
+              <span class="field-label" aria-hidden="true">Email</span>
               <div class="field-box focus">
-                <span class="field-value typed">quiet.fox1234@fastmail.com</span>
-                <span class="mask-button"><svg><use href="#mask"/></svg></span>
+                <span class="field-value typed" data-demo-email>cedar.finch482@fastmail.com</span>
+                <button
+                  type="button"
+                  class="mask-button"
+                  data-demo-toggle
+                  aria-label="Open Maskwell options for northwoodbooks.shop"
+                  aria-expanded="false"
+                  aria-controls="demo-popover"
+                >
+                  <svg aria-hidden="true"><use href="#mask"/></svg>
+                </button>
+              </div>
+
+              <div class="demo-toast" role="status" aria-live="polite">
+                <span class="check" aria-hidden="true">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg>
+                </span>
+                <span data-demo-toast>Copied · tagged <code>northwoodbooks.shop</code></span>
+              </div>
+
+              <div class="demo-popover" id="demo-popover" data-demo-popover hidden>
+                <div class="demo-pop-head">Existing for northwoodbooks.shop</div>
+                <button type="button" class="demo-pop-item" data-demo-reuse>
+                  <strong data-demo-existing>cedar.finch482@fastmail.com</strong>
+                  <span>Reuse &amp; copy to clipboard</span>
+                </button>
+                <div class="demo-pop-sep"></div>
+                <button type="button" class="demo-pop-item" data-demo-new>
+                  <strong>Create a new address</strong>
+                  <span>Generate and tag for northwoodbooks.shop</span>
+                </button>
               </div>
             </div>
-            <div class="field">
+
+            <div class="field" aria-hidden="true">
               <span class="field-label">Password</span>
-              <div class="field-box"><span class="field-value dots-value">••••••••••</span></div>
+              <div class="field-box"><span class="field-value dots-value">••••••••••••</span></div>
             </div>
-            <div class="demo-submit"></div>
-          </div>
-          <div class="toast" aria-hidden="true">
-            <span class="check"><svg viewBox="0 0 12 12" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span>
-            Copied <small>· tagged example.com</small>
+
+            <div class="demo-submit" aria-hidden="true">Create account</div>
           </div>
         </div>
+        <p class="demo-caption" data-demo-caption hidden>Interactive preview — click the mask button in the email field.</p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="features" aria-labelledby="features-title">
-      <div class="wrap">
+  <section class="band" id="how-it-works" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="band-head">
         <h2 id="features-title">Made for the moment you sign up</h2>
-        <div class="grid">
-          <article class="card">
-            <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M7 12h6"/><path d="M17 10v4"/></svg></span>
-            <h3>Right in the form</h3>
-            <p>Click the mask in an email field. Maskwell creates the address, tags it with the site, fills it in, and puts it on your clipboard.</p>
-          </article>
-          <article class="card">
-            <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg></span>
-            <h3>One per site, not one per visit</h3>
-            <p>If you already have an address for the site, Maskwell offers it before making another.</p>
-          </article>
-          <article class="card">
-            <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span>
-            <h3>Wherever you need one</h3>
-            <p>Widgets, Control Center, the Share Sheet, and Shortcuts on iPhone and iPad, plus the Action button on iPhone; the Services menu, AppleScript, and the command line on the Mac.</p>
-          </article>
-          <article class="card">
-            <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>
-            <h3>Private by design</h3>
-            <p>Maskwell talks only to Fastmail. Your sign-in stays in your device’s Keychain, and it can’t read your mail. We never see the addresses it makes.</p>
-          </article>
+      </div>
+      <div class="two-col">
+        <div class="feat">
+          <span class="feat-num" aria-hidden="true">01</span>
+          <h3>Right in the form</h3>
+          <p>Click the mask inside an email field in Safari. Maskwell creates the address in Fastmail, tags it with the site’s domain, fills the field, and puts it on your clipboard.</p>
+        </div>
+        <div class="feat">
+          <span class="feat-num" aria-hidden="true">02</span>
+          <h3>One per site, not one per visit</h3>
+          <p>If you already created a masked email for that domain, Maskwell surfaces it first before minting a duplicate—so password resets and orders stay under one address.</p>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="waitlist" id="waitlist" aria-labelledby="waitlist-title">
-      <div class="wrap">
-        <div class="waitlist-panel">
-          <div class="waitlist-intro">
-            <h2 id="waitlist-title">Join the waitlist</h2>
-            <p>We’ll email you once, when Maskwell is on the App Store. That’s the only email you’ll get, and we delete the list within 90 days of sending it.</p>
-            <p class="waitlist-fine"><a href="/privacy/#waitlist">How the waitlist handles your address</a></p>
+  <section class="band" aria-labelledby="platforms-title">
+    <div class="wrap">
+      <div class="platform-grid">
+        <div>
+          <div class="band-head" style="margin-bottom:0">
+            <h2 id="platforms-title">Wherever you need an address</h2>
           </div>
-          <WaitlistForm />
+          <dl class="platform-list">
+            <div class="platform-group">
+              <dt>iPhone &amp; iPad</dt>
+              <dd>Safari extension, Home &amp; Lock Screen widgets, Control Center, Share Sheet, Shortcuts, and the Action button on iPhone.</dd>
+            </div>
+            <div class="platform-group">
+              <dt>Mac</dt>
+              <dd>Safari extension, Services menu, AppleScript, Shortcuts, and a native command-line tool.</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="terminal" aria-label="Example of creating and looking up a masked email from the Mac command line">
+          <div class="term-bar" aria-hidden="true">
+            <span>zsh — maskwell</span>
+            <span>macOS CLI</span>
+          </div>
+          <div class="term-body">
+            <div><span class="prompt">$</span> maskwell new northwoodbooks.shop</div>
+            <div class="out">cedar.finch482@fastmail.com</div>
+            <div class="ok">✓ Copied to clipboard · tagged northwoodbooks.shop</div>
+            <div class="dim term-gap"># Already have one for that site?</div>
+            <div><span class="prompt">$</span> maskwell get northwoodbooks.shop</div>
+            <div class="out">cedar.finch482@fastmail.com <span class="dim">(active)</span></div>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <div class="priv-grid">
+        <div>
+          <div class="band-head" style="margin-bottom:0">
+            <h2 id="privacy-title">No servers between you and Fastmail</h2>
+          </div>
+          <ul class="priv-points">
+            <li><strong>Direct to Fastmail only.</strong> The app refuses connections to any host other than Fastmail’s API.</li>
+            <li><strong>Keychain-bound sign-in.</strong> Your OAuth tokens stay on your device, excluded from iCloud sync and backups.</li>
+            <li><strong>Scoped to masked emails.</strong> Maskwell cannot read, send, or delete your mail, and we never see the addresses it makes.</li>
+          </ul>
+        </div>
+
+        <div class="arch" aria-label="Maskwell connects directly from your Apple device Keychain over HTTPS to api.fastmail.com; Parallel Leaf is not in the path.">
+          <div class="arch-flow">
+            <div class="arch-node">
+              <strong>Your Apple device</strong>
+              <span>Keychain · local only</span>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">── HTTPS ──▶</div>
+            <div class="arch-node">
+              <strong>Fastmail API</strong>
+              <span>api.fastmail.com</span>
+            </div>
+          </div>
+          <div class="arch-out">
+            <span>Parallel Leaf LLC (maker of Maskwell)</span>
+            <code>Not in the path</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="waitlist" id="waitlist" aria-labelledby="waitlist-title">
+    <div class="wrap">
+      <div class="waitlist-card">
+        <div class="waitlist-head">
+          <h2 id="waitlist-title">Join the waitlist</h2>
+          <p>We’ll email you once when Maskwell is on the App Store—launching with Fastmail first—and delete the list within 90 days of sending it.</p>
+          <p class="waitlist-fine"><a href="/privacy/#waitlist">How the waitlist handles your address</a></p>
+        </div>
+        <WaitlistForm />
+      </div>
+    </div>
+  </section>
 </Page>

@@ -5,8 +5,8 @@
 // Nothing is emailed on signup, so the panel says so. If a confirmation email is ever added, change that sentence
 // and the Privacy Policy.
 ---
-<div class="wl-sent" data-sent tabindex="-1" hidden>
-  <h3>You’re on the list.</h3>
+<div class="wl-sent" data-sent role="region" aria-labelledby="wl-sent-title" tabindex="-1" hidden>
+  <h3 id="wl-sent-title">You’re on the list.</h3>
   <p>We’ll email <b data-sent-email></b> once, when Maskwell is on the App Store. There’s no confirmation email, and nothing else will follow.</p>
   <p class="wl-hint">Wrong address? <button class="wl-again" type="button" data-sent-again>Change it</button></p>
 </div>

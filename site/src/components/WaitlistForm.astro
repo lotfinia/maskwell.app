@@ -14,15 +14,26 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
   <div class="wl-field">
     <label for="wl-email">Email</label>
     <p class="wl-hint" id="wl-email-hint">A masked address works fine.</p>
-    <input id="wl-email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="wl-email-hint" />
+    <input
+      id="wl-email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      autocapitalize="off"
+      spellcheck="false"
+      maxlength="254"
+      required
+      aria-describedby="wl-email-hint wl-email-error"
+    />
+    <p class="wl-error" id="wl-email-error" data-error="email" role="alert"></p>
   </div>
   <fieldset class="wl-services" aria-describedby="wl-services-hint">
-    <legend>Which masked email services do you use?</legend>
-    <p class="wl-hint" id="wl-services-hint">Tick any that apply. Maskwell works with Fastmail today, and your answers help decide what it supports next.</p>
+    <legend>Which masked email services do you use? <span class="wl-opt">(optional)</span></legend>
+    <p class="wl-hint" id="wl-services-hint">Tick any that apply to help decide what Maskwell supports after Fastmail.</p>
     <div class="wl-options">
       {PROVIDERS.map((p) => (
         <label class="wl-option">
-          <input type="checkbox" name="providers" value={p.id} checked={p.id === 'fastmail'} />
+          <input type="checkbox" name="providers" value={p.id} />
           <span>{p.label}</span>
         </label>
       ))}
@@ -33,14 +44,15 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
     </div>
   </fieldset>
   <FormGuard action="waitlist" />
-  <p class="wl-status" data-status role="status" aria-live="polite" hidden></p>
+  <p class="wl-status" data-status role="status" aria-live="polite"></p>
   <div class="wl-foot">
-    <button class="button" type="submit" data-submit><span data-submit-label>Join the waitlist</span></button>
+    <button class="button" type="submit" data-submit><span data-submit-label>Notify me</span></button>
+    <p class="wl-foot-note">No confirmation email. No mailing list.</p>
   </div>
 </form>
 <Sent />
 
 <script>
-  // Sends the form with fetch and runs the spam check (src/scripts/site.ts). Only pages with the form load it.
+  // Sends the form with fetch, runs the spam check, and powers the hero Safari preview (src/scripts/site.ts).
   import '../scripts/site';
 </script>

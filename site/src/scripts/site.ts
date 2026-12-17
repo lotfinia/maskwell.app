@@ -1,6 +1,66 @@
 // Site behaviour for every page. Everything here enhances markup that already works without it, and every
 // block checks its elements exist, so pages only pay for what they contain.
 
+/* ---------- interactive hero Safari demo ([data-demo]) ---------- */
+document.querySelectorAll<HTMLElement>('[data-demo]').forEach((demo) => {
+  const toggle = demo.querySelector<HTMLButtonElement>('[data-demo-toggle]');
+  const popover = demo.querySelector<HTMLElement>('[data-demo-popover]');
+  const emailEl = demo.querySelector<HTMLElement>('[data-demo-email]');
+  const existingEl = demo.querySelector<HTMLElement>('[data-demo-existing]');
+  const toastEl = demo.querySelector<HTMLElement>('[data-demo-toast]');
+  const reuseBtn = demo.querySelector<HTMLButtonElement>('[data-demo-reuse]');
+  const newBtn = demo.querySelector<HTMLButtonElement>('[data-demo-new]');
+  const caption = demo.querySelector<HTMLElement>('[data-demo-caption]');
+  if (!toggle || !popover || !emailEl || !existingEl || !toastEl || !reuseBtn || !newBtn) return;
+
+  if (caption) caption.hidden = false;
+
+  const addresses = [
+    'cedar.finch482@fastmail.com',
+    'quiet.otter917@fastmail.com',
+    'mossy.wren305@fastmail.com',
+    'amber.birch640@fastmail.com',
+  ];
+  let idx = 0;
+
+  const setOpen = (open: boolean) => {
+    popover.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+
+  toggle.addEventListener('click', () => setOpen(Boolean(popover.hidden)));
+
+  reuseBtn.addEventListener('click', () => {
+    emailEl.textContent = addresses[idx];
+    toastEl.innerHTML = 'Reused &amp; copied · <code>northwoodbooks.shop</code>';
+    setOpen(false);
+    toggle.focus();
+  });
+
+  newBtn.addEventListener('click', () => {
+    idx = (idx + 1) % addresses.length;
+    const next = addresses[idx];
+    emailEl.textContent = next;
+    existingEl.textContent = next;
+    toastEl.innerHTML = 'New address copied · tagged <code>northwoodbooks.shop</code>';
+    setOpen(false);
+    toggle.focus();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !popover.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!popover.hidden && target instanceof Node && !popover.contains(target) && !toggle.contains(target)) {
+      setOpen(false);
+    }
+  });
+});
+
 /* ---------- forms ([data-form], see WaitlistForm.astro) ---------- */
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 
@@ -131,10 +191,11 @@ document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
   const idle = label.textContent;
   const direct = form.dataset.direct ?? 'try again later.';
   const required = [...form.querySelectorAll<HTMLInputElement>('input[required], textarea[required]')];
-  // The "sent" panel straight after the form (Sent.astro). "Change it and send again" brings the form back,
+  // The "sent" panel straight after the form (Sent.astro). "Change it" brings the form back,
   // answers and all, with the email address selected.
   const sent = form.nextElementSibling instanceof HTMLElement && form.nextElementSibling.matches('[data-sent]') ? form.nextElementSibling : null;
   const emailField = form.querySelector<HTMLInputElement>('input[type="email"]');
+
   sent?.querySelector('[data-sent-again]')?.addEventListener('click', () => {
     sent.hidden = true;
     form.hidden = false;
@@ -142,26 +203,56 @@ document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
     emailField?.select();
   });
 
-  function check(el: HTMLInputElement) {
+  function errorSlotFor(el: HTMLInputElement) {
+    return form.querySelector<HTMLElement>(`[data-error="${el.name}"]`);
+  }
+
+  function check(el: HTMLInputElement, showEmpty = true) {
     const v = el.value.trim();
+    const slot = errorSlotFor(el);
+    if (!v) {
+      if (!showEmpty) {
+        el.removeAttribute('aria-invalid');
+        if (slot) slot.textContent = '';
+        return true;
+      }
+      el.setAttribute('aria-invalid', 'true');
+      if (slot) slot.textContent = el.type === 'email' ? 'Enter an email address, such as name@example.com.' : 'This field is required.';
+      return false;
+    }
     const ok = el.type === 'email' ? emailOk(v) : v.length > 1;
     el.setAttribute('aria-invalid', String(!ok));
+    if (slot) {
+      slot.textContent = ok
+        ? ''
+        : el.type === 'email'
+          ? 'That doesn’t look like a valid email address (try name@example.com).'
+          : 'Please enter a valid value.';
+    }
     return ok;
   }
+
   required.forEach((el) => {
-    el.addEventListener('blur', () => el.value && check(el));
-    el.addEventListener('input', () => el.getAttribute('aria-invalid') === 'true' && check(el));
+    el.addEventListener('blur', () => check(el, false));
+    el.addEventListener('input', () => el.getAttribute('aria-invalid') === 'true' && check(el, true));
   });
 
   function say(html: string, tone: 'ok' | 'warn') {
-    status.innerHTML = html;
     status.dataset.tone = tone;
-    status.hidden = false;
+    status.innerHTML = html;
+  }
+
+  function clearStatus() {
+    status.textContent = '';
+    delete status.dataset.tone;
   }
 
   const checkEl = form.querySelector<HTMLElement>('[data-turnstile]');
   const guard = checkEl
-    ? guardFor(checkEl, () => say('Cloudflare would like a quick check that you’re a person: please tick the box above the button.', 'warn'))
+    ? guardFor(checkEl, () => {
+        label.textContent = 'Waiting for check…';
+        say('Cloudflare would like a quick check that you’re a person: complete the check to continue.', 'warn');
+      })
     : null;
   // Turnstile loads only once the visitor starts using the form, never just because the page was opened: the
   // Privacy Policy says so. A token is usually ready within a second or two, well before the button is pressed.
@@ -172,9 +263,9 @@ document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const bad = required.filter((el) => !check(el));
+    clearStatus();
+    const bad = required.filter((el) => !check(el, true));
     if (bad.length) {
-      say('Please enter your email address, such as name@example.com.', 'warn');
       bad[0].focus();
       return;
     }
@@ -191,7 +282,7 @@ document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
       const res = await fetch(endpoint, { method: 'POST', body, headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(String(res.status));
       if (sent) {
-        status.hidden = true;
+        clearStatus();
         sent.querySelectorAll('[data-sent-email]').forEach((el) => (el.textContent = emailField?.value.trim() ?? ''));
         form.hidden = true;
         sent.hidden = false;

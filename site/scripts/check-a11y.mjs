@@ -162,6 +162,33 @@ try {
       for (const v of violations) {
         failures.push(`${scheme} ${page}: ${v.id} (${v.impact}, ${v.count}): ${v.help}\n      ${v.nodes.join('\n      ')}`);
       }
+      if (page === '/') {
+        await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+        const formCheck = await evaluate(`(() => {
+          const btn = document.querySelector('[data-form] [data-submit]');
+          const err = document.getElementById('wl-email-error');
+          if (!btn || !err) return { ok: false, reason: 'missing waitlist submit or inline error slot' };
+          btn.click();
+          const rect = err.getBoundingClientRect();
+          const visible = Boolean(err.textContent.trim()) && rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight;
+          return { ok: visible, text: err.textContent.trim(), top: Math.round(rect.top), bottom: Math.round(rect.bottom), vh: window.innerHeight };
+        })()`);
+        if (!formCheck.ok) {
+          failures.push(`${scheme} ${page} (mobile 390px invalid submit): inline email error not visible in viewport (${JSON.stringify(formCheck)})`);
+          console.log(`FAIL ${scheme.padEnd(5)} ${page} (mobile form error)`);
+        } else {
+          const errViolations = await evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(TAGS)} } }).then(r => r.violations.map(v => ({
+            id: v.id, impact: v.impact, help: v.help,
+            nodes: v.nodes.slice(0, 3).map(n => n.target.join(' ')),
+            count: v.nodes.length,
+          })))`);
+          console.log(`${errViolations.length ? 'FAIL' : 'ok  '} ${scheme.padEnd(5)} ${page} (mobile form error)`);
+          for (const v of errViolations) {
+            failures.push(`${scheme} ${page} (mobile form error): ${v.id} (${v.impact}, ${v.count}): ${v.help}\n      ${v.nodes.join('\n      ')}`);
+          }
+        }
+        await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+      }
     }
   }
   if (failures.length) {

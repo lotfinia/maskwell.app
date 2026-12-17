@@ -3,12 +3,12 @@
 The marketing site for Maskwell, with its waitlist, privacy policy, terms and OAuth client document. Read this first in a new session, then the files it points to.
 
 <!-- status:start -->
-## Status (13 December 2026)
+## Status (17 December 2026)
 
-- **State:** moving from GitHub Pages to Cloudflare Workers, with a new waitlist, on the branch `workers-migration`.
+- **State:** moving from GitHub Pages to Cloudflare Workers, with the waitlist and the new editorial visual direction + accessibility fixes on branch `redesign-editorial` (branched from `workers-migration`).
 - **Live:** https://maskwell.app (still GitHub Pages, from `main`).
-- **In flight:** `workers-migration` is pushed, with no PR yet. **Merging it into `main` takes the live site down** until GitHub Pages serves from another branch or the DNS cutover is done.
-- **Next:** move GitHub Pages to its own branch, connect Workers Builds, create the Turnstile widget, then the cutover (DEPLOYMENT.md, Phases 2, 4 and 5).
+- **In flight:** `workers-migration` is pushed; `redesign-editorial` builds on it locally with the updated warm paper/ink design system, interactive Safari hero preview, editorial feature bands, and WCAG 2.2 waitlist form fixes. **Merging either branch into `main` takes the live site down** until GitHub Pages serves from another branch or the DNS cutover is done.
+- **Next:** review `redesign-editorial`, move GitHub Pages to its own branch, connect Workers Builds, create the Turnstile widget, then the cutover (DEPLOYMENT.md, Phases 2, 4 and 5).
 - **Waiting on:** the owner, for the registrar of `maskwell.app`, Workers Builds and Turnstile.
 - **Checks:** `npm run check:all` in `site/`; GitHub Actions runs the same on pull requests.
 <!-- status:end -->
